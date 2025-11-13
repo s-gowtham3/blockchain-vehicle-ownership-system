@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Registry System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+        <h1>🚗 Vehicle Registry System</h1>
+
+        <div class="section">
+            <h2>Register a Vehicle</h2>
+            <input type="text" id="owner" placeholder="Owner Name" oninput="validateField('owner')">
+            <span id="ownerCheck"></span>
+
+            <input type="text" id="make" placeholder="Make" oninput="validateField('make')">
+            <span id="makeCheck"></span>
+
+            <input type="text" id="model" placeholder="Model" oninput="validateField('model')">
+            <span id="modelCheck"></span>
+
+            <input type="number" id="year" placeholder="Year" oninput="validateField('year')">
+            <span id="yearCheck"></span>
+
+            <button onclick="registerVehicle()">Register</button>
+            <p id="registerResult"></p>
+        </div>
+
+        <div class="section">
+            <h2>Transfer Ownership</h2>
+            <input type="text" id="vinTransfer" placeholder="Vehicle VIN" oninput="validateField('vinTransfer')">
+            <span id="vinTransferCheck"></span>
+
+            <input type="text" id="newOwner" placeholder="New Owner Name" oninput="validateField('newOwner')">
+            <span id="newOwnerCheck"></span>
+
+            <button onclick="transferOwnership()">Transfer</button>
+            <p id="transferResult"></p>
+        </div>
+
+        <div class="section">
+            <h2>Get Vehicle Info</h2>
+            <input type="text" id="vinInfo" placeholder="Vehicle VIN" oninput="validateField('vinInfo')">
+            <span id="vinInfoCheck"></span>
+
+            <button onclick="getVehicleInfo()">Search</button>
+            <p id="vehicleResult"></p>
+        </div>
+    </div>
+
+    <script>
+        function validateField(field) {
+            let value = document.getElementById(field).value;
+            let checkSpan = document.getElementById(field + "Check");
+
+            if (value.trim() !== "") {
+                checkSpan.innerHTML = "✅"; // Show correct mark
+            } else {
+                checkSpan.innerHTML = "❌"; // Show incorrect mark
+            }
+        }
+
+        async function registerVehicle() {
+            const response = await fetch('/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    owner: document.getElementById("owner").value,
+                    make: document.getElementById("make").value,
+                    model: document.getElementById("model").value,
+                    year: document.getElementById("year").value
+                })
+            });
+            const data = await response.json();
+            document.getElementById("registerResult").innerText = JSON.stringify(data, null, 2);
+        }
+
+        async function transferOwnership() {
+            const response = await fetch('/transfer', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    vin: document.getElementById("vinTransfer").value,
+                    new_owner: document.getElementById("newOwner").value
+                })
+            });
+            const data = await response.json();
+            document.getElementById("transferResult").innerText = JSON.stringify(data, null, 2);
+        }
+
+        async function getVehicleInfo() {
+            const response = await fetch('/get_vehicle', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ vin: document.getElementById("vinInfo").value })
+            });
+            const data = await response.json();
+            document.getElementById("vehicleResult").innerText = JSON.stringify(data, null, 2);
+        }
+    </script>
+
+</body>
+</html>
